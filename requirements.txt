@@ -1,0 +1,9 @@
+# python 3.13. install a CUDA build of torch first (we used 2.11.0+cu130 on Kaggle T4)
+torch==2.11.0
+# same pins as the course starter kit
+transformers==4.52.4
+trl==0.18.1
+peft==0.15.2
+accelerate==1.7.0
+datasets==3.6.0
+numpy
