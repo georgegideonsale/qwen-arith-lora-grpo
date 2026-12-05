@@ -268,6 +268,9 @@ def main():
     ap.add_argument("--adapter", default="", help="eval only: load a saved adapter onto a fresh base model")
     a = ap.parse_args()
     cfg = load_config(a.config)
+    if cfg.get("backend") == "grpo_repro":
+        from grpo_repro import reproduce
+        return reproduce(cfg, a, load_base, make_peft, read_rows, score)
     seed_everything(a.seed)
     from transformers import set_seed
     set_seed(a.seed)

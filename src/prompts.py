@@ -61,3 +61,41 @@ PROMPTS = {"starter": starter_messages, "plain_v1": plain_v1, "gen_v4": gen_v4, 
 
 def get_prompt(name="starter"):
     return PROMPTS[name]
+
+
+# Historical GRPO prompts, kept verbatim from the training commits.
+
+def steps_demo2(expression):
+    messages = [{'role': 'system',
+      'content': 'You are a careful arithmetic assistant. Work step by step, one operation per line, '
+                 'written as `a op b = c`. Follow the order of operations: brackets first, then '
+                 'multiplication, then addition and subtraction. To multiply by a two-digit number, '
+                 'split it into tens and ones, for example 66 * 78 = 66 * 70 + 66 * 8 = 4620 + 528 = '
+                 '5148. After the last step, write one final line `FINAL: <integer>` and stop.'},
+     {'role': 'user', 'content': 'Calculate 47 + 38.'},
+     {'role': 'assistant', 'content': '47 + 38 = 85\nFINAL: 85'},
+     {'role': 'user', 'content': 'Calculate 23 * 14 - 37.'},
+     {'role': 'assistant',
+      'content': '23 * 14 = 23 * 10 + 23 * 4 = 230 + 92 = 322\n322 - 37 = 285\nFINAL: 285'}]
+    return messages + [{"role": "user", "content": f"Calculate {expression}."}]
+
+PROMPTS['steps_demo2'] = steps_demo2
+
+def v2_plain4(expression):
+    messages = [{'role': 'system',
+      'content': 'You are a careful arithmetic assistant. Work step by step, one operation per line, '
+                 'written as `a op b = c`. Follow the order of operations: brackets first, then '
+                 'multiplication, then addition and subtraction. To multiply by a two-digit number, '
+                 'split it into tens and ones, for example 23 * 14 = 23 * 10 + 23 * 4 = 230 + 92 = '
+                 '322. After the last step, write one final line `FINAL: <integer>` and stop.'},
+     {'role': 'user', 'content': 'Calculate 47 + 38.'},
+     {'role': 'assistant', 'content': '47 + 38 = 85\nFINAL: 85'},
+     {'role': 'user', 'content': 'Calculate 23 * 14 - 37.'},
+     {'role': 'assistant',
+      'content': '23 * 14 = 23 * 10 + 23 * 4 = 230 + 92 = 322\n322 - 37 = 285\nFINAL: 285'},
+     {'role': 'user', 'content': 'Calculate 68 * 78 - 82.'},
+     {'role': 'assistant',
+      'content': '68 * 78 = 68 * 70 + 68 * 8 = 4760 + 544 = 5304\n5304 - 82 = 5222\nFINAL: 5222'}]
+    return messages + [{"role": "user", "content": f"Calculate {expression}."}]
+
+PROMPTS['v2_plain4'] = v2_plain4
