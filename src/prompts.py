@@ -2,12 +2,16 @@
 never the row id or the difficulty.
 
 starter   the starter kit prompt (starter_kit/reward.py messages)
-plain_v1  rules only, no numbers at all. Used for SFT, GRPO and inference in rft_v1
+plain_v1  rules only, no numbers at all. Used for SFT, GRPO and inference in rft_v1 and rft_clean
 
-gen_v4 / gen_v5_mul are only used to sample the frozen base model in src/rft_gen.py. They are never
-used for training prompts or at inference. They are kept exactly as they ran for rft_v1 (Kaggle
-submission 3). After that submission we found that two sub-steps in these worked examples,
-31 * 7 and 89 * 4, are test questions, shown here with their answers. See SUBMISSIONS.md.
+The gen_* prompts are only used to sample the frozen base model in src/rft_gen.py. They are never
+used for training prompts or at inference.
+gen_v4 / gen_v5_mul (rft_v1) are kept exactly as they ran for Kaggle submission 3. After that
+submission we found that two sub-steps in these worked examples, 31 * 7 and 89 * 4, are test
+questions, shown here with their answers. See SUBMISSIONS.md.
+gen_v4c / gen_v5c (rft_clean) replace those examples. We checked every one with a script: no example
+expression and no sub-step is a train, val or test question, no intermediate or final value is a
+train/val answer, and no product equals an a * b - c product in the data.
 The answer parser is always parse_answer from starter_kit/reward.py, unchanged.
 """
 from reward import messages as starter_messages
@@ -56,7 +60,25 @@ def gen_v5_mul(expression):
     return m + [{"role": "user", "content": f"Calculate {expression}."}]
 
 
-PROMPTS = {"starter": starter_messages, "plain_v1": plain_v1, "gen_v4": gen_v4, "gen_v5_mul": gen_v5_mul}
+def _chat(examples, rules):
+    # same layout as gen_v4: rules in the system turn, one user/assistant pair per example, real question last
+    def f(expression):
+        m = [{"role": "system", "content": "You solve integer arithmetic.\n" + rules}]
+        for q, a in examples:
+            m += [{"role": "user", "content": f"Calculate {q}."}, {"role": "assistant", "content": a}]
+        return m + [{"role": "user", "content": f"Calculate {expression}."}]
+    return f
+
+
+EX_67 = ("67 * 99 - 91", "Step 1: 67 * 90 = 6030\nStep 2: 67 * 9 = 603\nStep 3: 6030 + 603 = 6633\n"
+                          "Step 4: 6633 - 91 = 6542\nFINAL: 6542")
+EX_97 = ("97 * 83 - 36", "Step 1: 97 * 80 = 7760\nStep 2: 97 * 3 = 291\nStep 3: 7760 + 291 = 8051\n"
+                          "Step 4: 8051 - 36 = 8015\nFINAL: 8015")
+gen_v4c = _chat([GEN_EXAMPLES[0], EX_67, GEN_EXAMPLES[2]], PLAIN_RULES)   # all shapes
+gen_v5c = _chat([EX_67, EX_97, GEN_MUL_EXAMPLES[2]], PLAIN_RULES)         # a * b - c rows only
+
+PROMPTS = {"starter": starter_messages, "plain_v1": plain_v1, "gen_v4": gen_v4, "gen_v5_mul": gen_v5_mul,
+           "gen_v4c": gen_v4c, "gen_v5c": gen_v5c}
 
 
 def get_prompt(name="starter"):
