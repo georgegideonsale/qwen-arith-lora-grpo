@@ -1,4 +1,4 @@
-# torch: install a CUDA build for your machine first (rft_v1 ran on a cu124 build, exact version not logged)
+# torch: install a CUDA build for your machine first (rft_clean: 2.11.0+cu130; rft_v1: a cu124 build, version not logged)
 # same pins as the course starter kit
 transformers==4.52.4
 trl==0.18.1
