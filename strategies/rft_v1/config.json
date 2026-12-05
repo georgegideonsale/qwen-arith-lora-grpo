@@ -1,0 +1,40 @@
+{
+ "steps": 160,
+ "prompt": "plain_v1",
+ "max_prompt_length": 256,
+ "max_completion": 128,
+ "reward": "starter",
+ "rank": 8,
+ "targets": [
+  "q_proj",
+  "v_proj"
+ ],
+ "lr": 0.0002,
+ "beta": 0.02,
+ "G": 8,
+ "temperature": 1.0,
+ "per_device_bs": 16,
+ "grad_accum": 2,
+ "difficulty_weights": {
+  "easy": 1,
+  "medium": 2,
+  "hard": 3
+ },
+ "logging_steps": 5,
+ "save_steps": 50,
+ "holdout": "splits/holdout_ids.txt",
+ "sft_data": [
+  "runs/rft_gen_v4/samples.jsonl",
+  "runs/rft_gen_v5mul/samples.jsonl"
+ ],
+ "sft_min_steps": {
+  "N*N-N": 4
+ },
+ "sft_max_per_shape": 300,
+ "sft_epochs": 2,
+ "sft_lr": 0.0002,
+ "sft_bs": 16,
+ "sft_max_per_row": 2,
+ "infer_max_new_tokens": 128,
+ "infer_batch": 16
+}

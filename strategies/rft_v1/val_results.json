@@ -1,0 +1,54 @@
+{
+ "seed": 0,
+ "val": 0.9767,
+ "val_per_difficulty": {
+  "easy": 1.0,
+  "medium": 1.0,
+  "hard": 0.93
+ },
+ "val_per_shape": {
+  "N+N": 1,
+  "N-N": 1,
+  "N*N": 1,
+  "N+N*N": 1,
+  "N*N-N": 0.86,
+  "(N-N)*N": 1
+ },
+ "holdout": 0.98,
+ "holdout_per_shape": {
+  "N+N": 1,
+  "N-N": 1,
+  "N*N": 0.98,
+  "N+N*N": 1,
+  "N*N-N": 0.9,
+  "(N-N)*N": 1
+ },
+ "val_invalid_rate": 0.0,
+ "test_invalid_rate": 0.0017,
+ "sft_examples": 1094,
+ "sft_steps": 138,
+ "sft_only_before_grpo": {
+  "val": 0.983333,
+  "templates": {
+   "N+N": 1,
+   "N-N": 1,
+   "N*N": 0.98,
+   "N+N*N": 1,
+   "N*N-N": 0.92,
+   "(N-N)*N": 1
+  },
+  "holdout": 0.983333,
+  "holdout_templates": {
+   "N+N": 0.98,
+   "N-N": 1,
+   "N*N": 0.98,
+   "N+N*N": 1,
+   "N*N-N": 0.94,
+   "(N-N)*N": 1
+  }
+ },
+ "grpo_steps": 160,
+ "trainable_parameters": 540672,
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "minutes": 17.12
+}
