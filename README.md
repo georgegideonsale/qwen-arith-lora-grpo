@@ -6,29 +6,30 @@ The task is integer arithmetic in six shapes (`a + b`, `a - b`, `a * b`, `a + b 
 
 Team: George Gideon Sale (gs4602), Tarun Kamal (tk3701), Bhagyashree Patil (bap9622).
 
-## Results so far
+This repo only holds strategies we actually submitted to Kaggle.
+
+## Results
 
 Val is the 300-row `validation.csv`. We never train on it.
 
-| Strategy | What it does | Trainable params | Val, mean of seeds | Easy / medium / hard (seed 0) | GPU, time per seed |
-|---|---|---|---|---|---|
-| [grpo_steps_v1](strategies/grpo_steps_v1) | step-by-step prompt, GRPO 160 steps at lr 2e-4 | 540,672 | 0.931 (0.943, 0.923, 0.927) | 1.00 / 1.00 / 0.83 | T4, ~12 min |
-| [rft_clean](strategies/rft_clean) | SFT on the base model's own correct answers, then GRPO | 540,672 | pending | | |
-| [tarun](strategies/tarun) | Tarun's submissions | | code not in the repo yet | | |
+| Strategy | What it does | Trainable params | Val | Easy / medium / hard | Public LB | GPU, time |
+|---|---|---|---|---|---|---|
+| [rft_v1](strategies/rft_v1) | SFT on the base model's own correct answers, then GRPO | 540,672 | 0.9767 (seed 0) | 1.00 / 1.00 / 0.93 | 0.97222 | A100, 17 min |
+| [tarun](strategies/tarun) | Tarun's submissions | | code not in the repo yet | | 0.97222, 0.98333 | |
 
-Per-seed numbers, per shape too, are in each strategy folder. Kaggle scores are in [SUBMISSIONS.md](SUBMISSIONS.md).
+Per-shape and holdout numbers are in each strategy folder. Every Kaggle submission is in [SUBMISSIONS.md](SUBMISSIONS.md).
 
-How to read them: one val row is 0.33 points, and at 93% the standard error on 300 rows is about 1.5 points. The three seeds of grpo_steps_v1 spread by 1.1 points (std), so gaps of a point or two between runs are noise. On the public board one question is 0.56 points.
+How to read them: one val row is 0.33 points, and at 97% the standard error on 300 rows is about 1 point, so gaps of a point or two are noise. On the public board one question is 0.56 points.
 
 ## Setup
 
-We used Python 3.13 and the library versions pinned by the course starter kit.
-
 ```
 python -m venv .venv && source .venv/bin/activate    # windows: .venv\Scripts\activate
-pip install torch==2.11.0    # pick the CUDA build for your machine, we had 2.11.0+cu130 on Kaggle
+pip install torch    # a CUDA build for your machine
 pip install -r requirements.txt
 ```
+
+rft_v1 ran on Python 3.14 with the library versions pinned by the course starter kit (requirements.txt). We didn't log its exact torch version.
 
 Get the data from the competition page (`kaggle competitions download -c nyu-dl-f26-project-2`) and put the csv files in `data/`. They are not in this repo. Our copies have these sha256 hashes:
 
@@ -40,38 +41,22 @@ f2ecb6f6767e261ddc1e568c4621814af67b9ae1ed87b235e5419ad798da5896  data/test.csv 
 
 Training needs a CUDA GPU. Qwen2.5-0.5B-Instruct downloads from Hugging Face the first time.
 
-Testing status: the code in this repo passed a CPU import check. The GPU smoke test of this exact copy is still pending.
+Testing status: the code in this repo is the code that produced rft_v1, with only comments and the starter kit folder name changed. It passed a CPU import check. The GPU smoke test of this exact copy is still pending.
 
 ## Running
 
-Run everything from the repo root. Before a real run, a smoke run (2 GRPO steps, 16 val rows) checks the whole path in a few minutes:
+Run everything from the repo root. Each strategy README lists its commands in order, with seeds.
 
-```
-python src/train.py --config strategies/grpo_steps_v1/config.json --out runs/smoke --smoke
-```
+`src/train.py` prints the trainable parameter count first (and stops if it is over 1,000,000). At the end it prints val accuracy overall and per difficulty, and writes `metrics.json`, `submission.csv` and `adapter/` into the `--out` folder. Adding `--smoke` makes a quick check run: 1 SFT epoch, 2 GRPO steps and 16 val rows.
 
-A full run, for example seed 0 of grpo_steps_v1:
-
-```
-python src/train.py --config strategies/grpo_steps_v1/config.json --out runs/grpo_steps_v1_s0 --seed 0
-```
-
-It prints the trainable parameter count first (and stops if it is over 1,000,000). At the end it prints val accuracy overall and per difficulty, and writes `metrics.json`, `submission.csv` and `adapter/` into the `--out` folder.
-
-Inference from a saved adapter uses the same script, so the prompt, decoding and parser are exactly the ones used in training:
-
-```
-python src/train.py --config strategies/grpo_steps_v1/config.json --adapter runs/grpo_steps_v1_s0/adapter --out runs/grpo_steps_v1_reload
-```
-
-Each strategy README lists its own commands and seeds.
+Inference from a saved adapter uses the same script with `--adapter`, so the prompt, decoding and parser are exactly the ones used in training.
 
 ## How to add your strategy
 
 1. Copy `strategies/_template/` to `strategies/<your_name>/` and put your `config.json` there.
 2. Reuse `src/`. If you need a new prompt or option, add it next to the old ones and don't change what they do.
-3. Run the smoke command, then one command per seed, and fill in your README (seeds, val per difficulty, GPU, time).
-4. If you submit to Kaggle, add a row to SUBMISSIONS.md with the file's sha256.
+3. Run the smoke check, then one command per seed, and fill in your README (seeds, val per difficulty, GPU, time).
+4. Only submitted strategies go in. Add a row to SUBMISSIONS.md with the file's sha256.
 
 ## Layout
 
@@ -81,8 +66,8 @@ SUBMISSIONS.md     every Kaggle submission: date, who, file, sha256, public scor
 requirements.txt   pinned library versions
 src/               shared code (train.py, rft_gen.py, prompts.py, rewards.py, harness.py)
 starter_kit/       reward.py from the course starter kit, unchanged (prompt, parser, reward)
-splits/            holdout_ids.txt: 300 fixed train ids the RFT strategy never trains on
-strategies/        one folder per strategy, each with its config and README
+splits/            holdout_ids.txt: 300 fixed train ids that rft_v1 never trains on
+strategies/        one folder per submitted strategy, each with its config and README
 ```
 
 ## References
