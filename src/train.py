@@ -108,13 +108,12 @@ def sft(cfg, model, tok, bf16, train_ids, messages, run):
         data.append(r)
     expr = train_ids
     rng = random.Random(int(cfg.get("sft_seed", 0)))
-    cap = cfg.get("sft_max_per_shape", 0)  # int: same cap for every shape; dict: per-shape cap ("*" = default)
+    cap = int(cfg.get("sft_max_per_shape", 0))  # balance across shapes
     if cap:
         by = {}
         for r in data:
             by.setdefault(r["shape"], []).append(r)
-        cap_of = (lambda s: int(cap.get(s, cap.get("*", 10**9)))) if isinstance(cap, dict) else (lambda s: int(cap))
-        data = [r for s, v in by.items() for r in (rng.sample(v, cap_of(s)) if len(v) > cap_of(s) else v)]
+        data = [r for v in by.values() for r in (rng.sample(v, cap) if len(v) > cap else v)]
     ep, lr, bs = int(cfg.get("sft_epochs", 2)), float(cfg.get("sft_lr", 2e-4)), int(cfg.get("sft_bs", 16))
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0)
     total = ep * ((len(data) + bs - 1) // bs)
@@ -156,7 +155,7 @@ def sft(cfg, model, tok, bf16, train_ids, messages, run):
             "sft_seconds": round(time.monotonic() - t0, 1)}
 
 
-def train(cfg, model, tok, bf16, rows, out, seed, steps, run, messages, n=None, eval_sets=None):
+def train(cfg, model, tok, bf16, rows, out, seed, steps, run, messages, n=None):
     import torch
     from datasets import Dataset
     from trl import GRPOConfig, GRPOTrainer
@@ -173,42 +172,10 @@ def train(cfg, model, tok, bf16, rows, out, seed, steps, run, messages, n=None, 
     ds = Dataset.from_list([{"prompt": messages(x["expression"]), "answer": int(x["answer"]), "expression": x["expression"]}
                             for x in rows])
 
-    # collapse stop: KL > kl_stop on kl_stop_n log steps in a row -> stop the run and record the step.
-    kl_thr, kl_n = float(cfg.get("kl_stop", 0.5)), int(cfg.get("kl_stop_n", 3))
-    trip = {"streak": 0, "collapse_step": None}
-
     class Log(TrainerCallback):
         def on_log(self, args, state, control, logs=None, **kw):
             if logs:
                 run.log(step=state.global_step, **{k: v for k, v in logs.items() if isinstance(v, (int, float))})
-                if isinstance(logs.get("kl"), (int, float)):
-                    trip["streak"] = trip["streak"] + 1 if logs["kl"] > kl_thr else 0
-                    if trip["streak"] >= kl_n and trip["collapse_step"] is None:
-                        trip["collapse_step"] = state.global_step
-                        print(f"COLLAPSE: kl > {kl_thr} for {kl_n} log steps at step {state.global_step}; stopping", flush=True)
-                        control.should_training_stop = True
-
-    # keep-best: every eval_every steps, score eval_sets greedily and save the adapter when the number of right
-    # answers beats the best so far. Step 0 (SFT only) is never a candidate, since GRPO is required.
-    ev = int(cfg.get("eval_every") or 0)
-    sel = {"best": -1, "step": None, "history": []}
-
-    class KeepBest(TrainerCallback):
-        def on_step_end(self, args, state, control, **kw):
-            if not ev or state.global_step % ev or not eval_sets:
-                return
-            tot, rec = 0, {"step": state.global_step}
-            for name, rows_ in eval_sets.items():
-                p, _ = predict(model, tok, rows_, int(cfg.get("infer_max_new_tokens", 128)), int(cfg.get("eval_batch", 64)), messages)
-                a_, _, t_ = score(rows_, p)
-                tot += round(a_ * len(rows_)); rec[name] = round(a_, 4); rec[name + "_NNN"] = t_.get("N*N-N")
-            model.train(); model.config.use_cache = False
-            rec["right"] = tot
-            sel["history"].append(rec); run.log(phase="keep_best", **{k: v for k, v in rec.items() if v is not None})
-            print(f"EVAL step {state.global_step}: {rec}", flush=True)
-            if tot > sel["best"]:
-                sel.update(best=tot, step=state.global_step)
-                model.save_pretrained(str(out / "adapter_best"))
 
     gc = GRPOConfig(output_dir=str(out / "trainer"), max_steps=steps, per_device_train_batch_size=cfg.get("per_device_bs", 2),
                     gradient_accumulation_steps=cfg.get("grad_accum", 4), num_generations=cfg.get("G", 4),
@@ -221,7 +188,7 @@ def train(cfg, model, tok, bf16, rows, out, seed, steps, run, messages, n=None, 
                     save_total_limit=2,
                     remove_unused_columns=False, seed=seed)
     tr = GRPOTrainer(model=model, args=gc, processing_class=tok, reward_funcs=get_reward(cfg), train_dataset=ds,
-                     callbacks=[Log(), KeepBest()])
+                     callbacks=[Log()])
     t0 = time.monotonic()
     torch.cuda.reset_peak_memory_stats()
     ck = sorted((out / "trainer").glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[1])) if (out / "trainer").exists() else []
@@ -235,20 +202,10 @@ def train(cfg, model, tok, bf16, rows, out, seed, steps, run, messages, n=None, 
     rew = [h["reward"] for h in hist if "reward" in h]
     k = max(1, len(rew) // 4)
     moved = bool(rew) and (max(rew) - min(rew) > 1e-6)
-    if ev and sel["step"] is not None:
-        KeepBest().on_step_end(None, type("S", (), {"global_step": steps})(), None) if steps % ev else None  # score the last step too
-        if sel["step"] != steps and (out / "adapter_best").exists():
-            from peft import set_peft_model_state_dict
-            from safetensors.torch import load_file
-            set_peft_model_state_dict(tr.model, load_file(str(out / "adapter_best" / "adapter_model.safetensors")))
-            tr.model.save_pretrained(str(out / "adapter"))  # the submitted adapter = the selected step
-        print(f"KEEP-BEST: step {sel['step']} ({sel['best']} right on {'+'.join(eval_sets)})", flush=True)
-    info = {"selected_step": sel["step"], "select_on": "+".join(eval_sets or {}), "eval_history": sel["history"]} if ev else {}
-    info["kl_collapse_step"] = trip["collapse_step"]
-    info.update({"trainable_parameters": n, "train_seconds": round(time.monotonic() - t0, 1),
+    info = {"trainable_parameters": n, "train_seconds": round(time.monotonic() - t0, 1),
             "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
             "reward_moved": moved, "reward_first_q": round(sum(rew[:k]) / k, 4) if rew else None,
-            "reward_last_q": round(sum(rew[-k:]) / k, 4) if rew else None})
+            "reward_last_q": round(sum(rew[-k:]) / k, 4) if rew else None}
     return tr.model, info
 
 
@@ -329,8 +286,6 @@ def main():
         assert len(ho_rows) == len(hold) and not ({r["id"] for r in tr_rows} & hold)
     if a.smoke:
         steps = min(steps, 2)
-        if cfg.get("eval_every"):
-            cfg = {**cfg, "eval_every": 1}  # exercise the keep-best path in the smoke
         va_rows = va_rows[:16]
         ho_rows = ho_rows[:16]
     messages = get_prompt(cfg.get("prompt", "starter"))
@@ -362,13 +317,7 @@ def main():
             print(f"SFT-ONLY {json.dumps(info['sft_only'])}", flush=True)
             model.save_pretrained(str(out / "adapter_sft"))
         if steps > 0:
-            # select_on "holdout": pick the GRPO step on the holdout only, so val stays clean.
-            if cfg.get("select_on") == "holdout":
-                assert ho_rows, "select_on holdout needs a holdout split"
-                es = {"holdout": ho_rows}
-            else:  # default: val + holdout, which makes the val number a bit optimistic
-                es = {"val": va_rows, "holdout": ho_rows} if ho_rows else {"val": va_rows}
-            model, gi = train(cfg, model, tok, bf16, tr_rows, out, a.seed, steps, run, messages, n=n, eval_sets=es)
+            model, gi = train(cfg, model, tok, bf16, tr_rows, out, a.seed, steps, run, messages, n=n)
             info.update(gi)
     vp, vt = predict(model, tok, va_rows, mx, bs, messages)
     tp_, tt = predict(model, tok, te_rows, mx, bs, messages)

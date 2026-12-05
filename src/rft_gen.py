@@ -1,7 +1,7 @@
 """Sample the frozen base model on train rows and keep its own correct, stepped answers (rejection sampling).
 
-  python src/rft_gen.py --out runs/rft_gen_v4c --prompt gen_v4c --n 8 --temp 0.8 --batch 32
-  python src/rft_gen.py --out runs/rft_gen_v5c --prompt gen_v5c --only-shape "N*N-N" --n 8 --temp 0.8 --batch 32
+  python src/rft_gen.py --out runs/rft_gen_v4 --prompt gen_v4 --n 8 --temp 0.8 --batch 32
+  python src/rft_gen.py --out runs/rft_gen_v5mul --prompt gen_v5_mul --only-shape "N*N-N" --n 16 --temp 0.8 --batch 32
 
 - Uses only data/train.csv minus splits/holdout_ids.txt. The 300 holdout rows never enter generation or training.
 - Keep rule: the starter parser's FINAL answer equals the train label, there is at least one step line per
@@ -34,16 +34,12 @@ def template(e):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", required=True); ap.add_argument("--prompt", default="gen_v4c")
+    ap.add_argument("--out", required=True); ap.add_argument("--prompt", default="gen_v4")
     ap.add_argument("--n", type=int, default=8); ap.add_argument("--temp", type=float, default=0.8)
     ap.add_argument("--max-new", type=int, default=128); ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--only-shape", default="", help="generate only this shape (e.g. N*N-N) with its own prompt")
     ap.add_argument("--data-dir", default=str(HERE.parent / "data"))
-    ap.add_argument("--adapter", default="", help="sample from base + this LoRA adapter (expert iteration on train rows)")
-    ap.add_argument("--only-missing", nargs="*", default=[],
-                    help="samples.jsonl files: generate only for rows with no kept answer of >= --min-steps steps in them")
-    ap.add_argument("--min-steps", type=int, default=0)
     ap.add_argument("--holdout", default=str(HERE.parent / "splits" / "holdout_ids.txt"))
     a = ap.parse_args()
     py314_dill_patch()
@@ -58,14 +54,6 @@ def main():
     rows = [r for r in csv.DictReader(open(Path(a.data_dir) / "train.csv", newline="")) if r["id"] not in hold]
     if a.only_shape:
         rows = [r for r in rows if template(r["expression"]) == a.only_shape]
-    if a.only_missing:
-        have = set()
-        for fp in a.only_missing:
-            for l in open(fp, encoding="utf-8"):
-                x = json.loads(l)
-                if x.get("kept") and x.get("n_steps", 0) >= a.min_steps:
-                    have.add(x["id"])
-        rows = [r for r in rows if r["id"] not in have]
     if a.limit:
         rows = rows[:a.limit]
     done = set()
@@ -75,9 +63,6 @@ def main():
     todo = [r for r in rows if r["id"] not in done]
     print(f"rows {len(rows)} (holdout {len(hold)} excluded), done {len(done)}, todo {len(todo)}", flush=True)
     model, tok, _ = load_base()
-    if a.adapter:
-        from peft import PeftModel
-        model = PeftModel.from_pretrained(model, a.adapter)
     model.eval()
     msg = get_prompt(a.prompt)
     t0 = time.time()
