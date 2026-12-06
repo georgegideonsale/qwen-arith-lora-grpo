@@ -1,0 +1,2 @@
+code=698e957 mode=train args=--lora all --lr 1e-4 --epochs 6 --num-generations 8 --prompts-per-step 16 --seed 0 --prompt v2_plain4 --scheduler cosine
+seconds=4528

@@ -1,0 +1,2 @@
+code=d7a7f5a mode=train args=--prompt steps_demo2 --lora all --lr 1e-4 --epochs 6 --num-generations 8 --prompts-per-step 16 --seed 0
+seconds=4277

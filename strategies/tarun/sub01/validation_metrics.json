@@ -1,0 +1,32 @@
+{
+  "n": 300,
+  "max_new_tokens": 128,
+  "accuracy": 99.67,
+  "by_difficulty": {
+    "easy": 100.0,
+    "medium": 100.0,
+    "hard": 99.0
+  },
+  "by_template": {
+    "a+b": 100.0,
+    "a-b": 100.0,
+    "a*c": 100.0,
+    "a+c*d": 100.0,
+    "a*b-e": 98.0,
+    "(a-b)*c": 100.0
+  },
+  "errors": {
+    "correct": 299,
+    "wrong": 1
+  },
+  "tokens": {
+    "mean": 28.0,
+    "p95": 61,
+    "max": 61
+  },
+  "split": "validation",
+  "prompt": "steps_demo2",
+  "repetition_penalty": 1.0,
+  "batch": 32,
+  "seconds": 33.1
+}
