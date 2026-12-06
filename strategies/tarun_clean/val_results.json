@@ -1,0 +1,37 @@
+{
+  "val_rows": 300,
+  "holdout_rows": 300,
+  "holdout_file": "strategies/tarun/dev_ids.txt",
+  "trainable_parameters": 549888,
+  "checkpoint": 558,
+  "seeds": {
+    "0": {
+      "config": "config.json",
+      "val": 0.9933,
+      "val_by_difficulty": {"easy": 1.0, "medium": 1.0, "hard": 0.98},
+      "val_by_shape": {"a + b": 1.0, "a - b": 1.0, "a * b": 1.0, "a + b * c": 1.0, "a * b - c": 0.96, "(a - b) * c": 1.0},
+      "holdout": 0.9867,
+      "holdout_by_shape": {"a + b": 1.0, "a - b": 1.0, "a * b": 1.0, "a + b * c": 1.0, "a * b - c": 0.92, "(a - b) * c": 1.0},
+      "test_csv_sha256": "ed96ba1416a00d32cee5dc202ecb50768b47dae6133c26143fdd7cacb1519d01",
+      "kaggle_submission": 59418175,
+      "public_lb": 0.98333,
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "train_seconds": 3564
+    },
+    "1": {
+      "config": "config_seed1.json",
+      "val": 0.99,
+      "val_by_difficulty": {"easy": 1.0, "medium": 1.0, "hard": 0.97},
+      "val_by_shape": {"a + b": 1.0, "a - b": 1.0, "a * b": 1.0, "a + b * c": 1.0, "a * b - c": 0.94, "(a - b) * c": 1.0},
+      "holdout": 0.9833,
+      "holdout_by_shape": {"a + b": 1.0, "a - b": 1.0, "a * b": 1.0, "a + b * c": 1.0, "a * b - c": 0.90, "(a - b) * c": 1.0},
+      "test_csv_sha256": "eaf2ccc0d79c2feb30cdd72b9aa2a75ed5423dfe0c56457b5d5ada83510699b3",
+      "kaggle_submission": null,
+      "public_lb": null,
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "train_seconds": 3551
+    }
+  },
+  "two_seed_mean_val": 0.99165,
+  "selection": "none: both seeds use the final checkpoint (558); val and holdout were only scored after training"
+}
