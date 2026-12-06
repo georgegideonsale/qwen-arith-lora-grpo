@@ -3,7 +3,7 @@
 Who: Tarun
 Source training commit: `d7a7f5a`, checkpoint-279.
 What it changes from starter: LoRA rank 1 on q/k/v/o and gate/up/down (549,888 trainable parameters), BNPO loss, beta=0, 6 epochs, 16 questions × 8 samples per step, constant_with_warmup learning-rate scheduler and fixed worked-example prompt.
-Config: `config.json`; verbatim HPC config and command in `original_config.json` and `command.txt`.
+Config: `config.json`; HPC config and command as Tarun ran them in `original_config.json` and `command.txt` (we cut the output folder in `out` down to `runs/...`).
 
 **Historical only; not recommended for final selection.** The original system prompt contains the product of a validation question. The supplied handout example also contains a sub-step matching a test question. Preserve as an audit record; do not use to select a final submission.
 

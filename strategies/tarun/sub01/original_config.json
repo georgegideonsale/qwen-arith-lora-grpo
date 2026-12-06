@@ -1,5 +1,5 @@
 {
-  "out": "/scratch/tk3701/dl2/runs/w1-d",
+  "out": "runs/w1-d",
   "prompt": "steps_demo2",
   "lora": "all",
   "rank": null,
