@@ -15,9 +15,10 @@ Val is the 300-row `validation.csv`. We never train on it.
 | Strategy | What it does | Trainable params | Val | Easy / medium / hard | Public LB | GPU, time |
 |---|---|---|---|---|---|---|
 | [rft_v1](strategies/rft_v1) | SFT on the base model's own correct answers, then GRPO | 540,672 | 0.9767 (seed 0) | 1.00 / 1.00 / 0.93 | 0.97222 | A100, 17 min |
+| [rft_clean](strategies/rft_clean) | rft_v1 with clean sampling examples and GRPO lr 2e-5 | 540,672 | 0.9767 (seed 1, optimistic) | 1.00 / 0.99 / 0.94 | 0.97777 | T4, 27 min + sampling |
 | [tarun](strategies/tarun) | Tarun's submissions | | code not in the repo yet | | 0.97222, 0.98333 | |
 
-Per-shape and holdout numbers are in each strategy folder. Every Kaggle submission is in [SUBMISSIONS.md](SUBMISSIONS.md).
+rft_clean picked its GRPO step on val and holdout, so its val number is optimistic (its README explains). Per-shape and holdout numbers are in each strategy folder. Every Kaggle submission is in [SUBMISSIONS.md](SUBMISSIONS.md).
 
 How to read them: one val row is 0.33 points, and at 97% the standard error on 300 rows is about 1 point, so gaps of a point or two are noise. On the public board one question is 0.56 points.
 
@@ -29,7 +30,7 @@ pip install torch    # a CUDA build for your machine
 pip install -r requirements.txt
 ```
 
-rft_v1 ran on Python 3.14 with the library versions pinned by the course starter kit (requirements.txt). We didn't log its exact torch version.
+Both runs used the library versions pinned by the course starter kit (requirements.txt). rft_clean ran on Python 3.13.16 with torch 2.11.0+cu130. rft_v1 ran on Python 3.14; we didn't log its exact torch version.
 
 Get the data from the competition page (`kaggle competitions download -c nyu-dl-f26-project-2`) and put the csv files in `data/`. They are not in this repo. Our copies have these sha256 hashes:
 
@@ -41,7 +42,7 @@ f2ecb6f6767e261ddc1e568c4621814af67b9ae1ed87b235e5419ad798da5896  data/test.csv 
 
 Training needs a CUDA GPU. Qwen2.5-0.5B-Instruct downloads from Hugging Face the first time.
 
-Testing status: the code in this repo is the code that produced rft_v1, with only comments and the starter kit folder name changed. It passed a CPU import check. The GPU smoke test of this exact copy is still pending.
+Testing status: `src/` is the code that produced rft_clean, with only comments, the starter kit folder name and one unused option removed. It runs rft_v1 the same way, because the parts added after rft_v1 only switch on through config keys that rft_v1's config doesn't set. It passed a CPU import check. The GPU smoke test of this exact copy is still pending.
 
 ## Running
 
@@ -66,7 +67,7 @@ SUBMISSIONS.md     every Kaggle submission: date, who, file, sha256, public scor
 requirements.txt   pinned library versions
 src/               shared code (train.py, rft_gen.py, prompts.py, rewards.py, harness.py)
 starter_kit/       reward.py from the course starter kit, unchanged (prompt, parser, reward)
-splits/            holdout_ids.txt: 300 fixed train ids that rft_v1 never trains on
+splits/            holdout_ids.txt: 300 fixed train ids that rft_v1 and rft_clean never train on
 strategies/        one folder per submitted strategy, each with its config and README
 ```
 

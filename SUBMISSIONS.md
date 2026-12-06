@@ -1,16 +1,17 @@
 # Kaggle submissions
 
-One row per file we uploaded, oldest first. Public LB is accuracy on the 180 public test rows (one row = 0.56 points). Kaggle shows the private score only after the deadline.
+One row per file we uploaded, oldest first. Times are US Eastern. Public LB is accuracy on the 180 public test rows (one row = 0.56 points). Kaggle shows the private score only after the deadline.
 
-| # | Date (UTC) | Who (Kaggle user) | File on Kaggle | Kaggle ID | Strategy folder | SHA-256 | Public LB |
+| # | Date (ET) | Who (Kaggle user) | File on Kaggle | Kaggle ID | Strategy folder | SHA-256 | Public LB |
 |---|---|---|---|---|---|---|---|
-| 1 | 2026-12-04 22:55 | Tarun (tarun802) | dl2-sub01.csv | 59365044 | [tarun/sub01](strategies/tarun/sub01) (historical only) | 9fefd12513328b52757fdf718a4e064ff4b909285dd602d716b96a2073f49d4e | 0.97222 |
-| 2 | 2026-12-04 23:04 | Tarun (tarun802) | dl2-sub02.csv | 59365230 | [tarun/sub02](strategies/tarun/sub02) (replay pending) | 3cafce265cb52af0e2bea324b44ada79ad6eed79e6ce98940820ba40e41799cf | 0.98333 |
-| 3 | 2026-12-04 23:35 | George (georgesale) | submission.csv | 59365874 | [rft_v1](strategies/rft_v1): RFT v1; generation examples replaced in v2 (clean) | fcc8c44953c826293c1fadde7f3cd0170a335a25ad17972b074d749adac9ee30 | 0.97222 |
+| 1 | 2026-12-04 5:55 PM | Tarun (tarun802) | dl2-sub01.csv | 59365044 | [tarun/sub01](strategies/tarun/sub01): historical only | 9fefd12513328b52757fdf718a4e064ff4b909285dd602d716b96a2073f49d4e | 0.97222 |
+| 2 | 2026-12-04 6:04 PM | Tarun (tarun802) | dl2-sub02.csv | 59365230 | [tarun/sub02](strategies/tarun/sub02): adapter replay pending | 3cafce265cb52af0e2bea324b44ada79ad6eed79e6ce98940820ba40e41799cf | 0.98333 |
+| 3 | 2026-12-04 6:35 PM | George (georgesale) | submission.csv | 59365874 | [rft_v1](strategies/rft_v1): RFT v1; generation examples replaced in v2 (clean) | fcc8c44953c826293c1fadde7f3cd0170a335a25ad17972b074d749adac9ee30 | 0.97222 |
+| 4 | 2026-12-05 6:34 PM | George (georgesale) | submission.csv | 59412540 | [rft_clean](strategies/rft_clean): RFT v2 (clean), seed 1 | 6eef42aa3cb4b56a5dd4f75602a4358fc732bd3902528f0fb99bbe77d9087363 | 0.97777 |
 
-Row 3: RFT v1 sampled its training answers with worked examples that we later found had two sub-steps equal to test questions. The examples only appeared in the sampling prompt, never at inference. Its code is in this repo exactly as it ran. We replaced the examples for v2, which isn't submitted yet. Row 3 won't be one of our final picks.
+Rows 1 and 2: both prompts use a worked example from the course handout, and one step inside it is also a test question. Row 1's prompt also has an example built from a validation question, so row 1 is kept for the record only. Row 2 drops the validation overlap, and we'll ask the TA about the handout step. Tarun's folders hold the original csv files and val metrics. Replaying his exact adapters is still pending.
 
-Row 1 is an archived run with a known validation-product overlap and a handout example containing a test sub-step, and is historical only. Row 2 removes the validation-product overlap but still uses the course handout example that contains a test sub-step; confirm eligibility with the TA. Its original CSV and metrics are archived, but exact adapter replay is pending.
+Row 3: RFT v1 sampled its training answers with worked examples that we later found had two sub-steps equal to test questions. The examples only appeared in the sampling prompt, never at inference. Its code is in this repo exactly as it ran. We replaced the examples for v2 (row 4). Row 3 won't be one of our final picks.
 
 ## Final selections
 

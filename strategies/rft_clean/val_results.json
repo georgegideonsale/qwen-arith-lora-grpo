@@ -1,0 +1,141 @@
+{
+ "seed": 1,
+ "val": 0.9767,
+ "val_per_difficulty": {
+  "easy": 1.0,
+  "medium": 0.99,
+  "hard": 0.94
+ },
+ "val_per_shape": {
+  "N+N": 1.0,
+  "N-N": 1.0,
+  "N*N": 0.98,
+  "N+N*N": 1.0,
+  "N*N-N": 0.88,
+  "(N-N)*N": 1.0
+ },
+ "holdout": 0.9867,
+ "holdout_per_shape": {
+  "N+N": 1.0,
+  "N-N": 1.0,
+  "N*N": 0.98,
+  "N+N*N": 1.0,
+  "N*N-N": 0.94,
+  "(N-N)*N": 1.0
+ },
+ "val_invalid_rate": 0.0,
+ "test_invalid_rate": 0.0,
+ "sft_examples": 1084,
+ "sft_examples_per_shape": {
+  "N+N*N": 298,
+  "N*N": 172,
+  "N-N": 38,
+  "(N-N)*N": 270,
+  "N*N-N": 227,
+  "N+N": 79
+ },
+ "sft_steps": 136,
+ "sft_only_before_grpo": {
+  "val": 0.976667,
+  "slices": {
+   "easy": 1.0,
+   "medium": 0.99,
+   "hard": 0.94
+  },
+  "templates": {
+   "N+N": 1.0,
+   "N-N": 1.0,
+   "N*N": 0.98,
+   "N+N*N": 1.0,
+   "N*N-N": 0.88,
+   "(N-N)*N": 1.0
+  },
+  "holdout": 0.976667,
+  "holdout_templates": {
+   "N+N": 0.98,
+   "N-N": 1.0,
+   "N*N": 0.98,
+   "N+N*N": 1.0,
+   "N*N-N": 0.9,
+   "(N-N)*N": 1.0
+  }
+ },
+ "grpo_steps": 160,
+ "keep_best_selected_step": 100,
+ "keep_best_history_val_holdout": [
+  {
+   "step": 20,
+   "val": 0.9767,
+   "val_NNN": 0.88,
+   "holdout": 0.98,
+   "holdout_NNN": 0.9,
+   "right": 587
+  },
+  {
+   "step": 40,
+   "val": 0.9733,
+   "val_NNN": 0.86,
+   "holdout": 0.9833,
+   "holdout_NNN": 0.92,
+   "right": 587
+  },
+  {
+   "step": 60,
+   "val": 0.9733,
+   "val_NNN": 0.86,
+   "holdout": 0.98,
+   "holdout_NNN": 0.9,
+   "right": 586
+  },
+  {
+   "step": 80,
+   "val": 0.97,
+   "val_NNN": 0.84,
+   "holdout": 0.9867,
+   "holdout_NNN": 0.94,
+   "right": 587
+  },
+  {
+   "step": 100,
+   "val": 0.9767,
+   "val_NNN": 0.88,
+   "holdout": 0.9867,
+   "holdout_NNN": 0.94,
+   "right": 589
+  },
+  {
+   "step": 120,
+   "val": 0.9767,
+   "val_NNN": 0.88,
+   "holdout": 0.9867,
+   "holdout_NNN": 0.94,
+   "right": 589
+  },
+  {
+   "step": 140,
+   "val": 0.9767,
+   "val_NNN": 0.88,
+   "holdout": 0.9867,
+   "holdout_NNN": 0.94,
+   "right": 589
+  },
+  {
+   "step": 160,
+   "val": 0.9767,
+   "val_NNN": 0.88,
+   "holdout": 0.9867,
+   "holdout_NNN": 0.94,
+   "right": 589
+  }
+ ],
+ "trainable_parameters": 540672,
+ "gpu": "Tesla T4",
+ "minutes": 27.12,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "4.52.4",
+  "trl": "0.18.1",
+  "peft": "0.15.2",
+  "python": "3.13.16"
+ }
+}
