@@ -1,5 +1,5 @@
 {
-  "out": "/scratch/tk3701/dl2/runs/w3-plain4-cos",
+  "out": "runs/w3-plain4-cos",
   "prompt": "v2_plain4",
   "lora": "all",
   "rank": null,
