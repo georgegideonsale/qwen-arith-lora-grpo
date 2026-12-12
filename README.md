@@ -16,7 +16,9 @@ Val is the 300-row `validation.csv`. We never train on it.
 |---|---|---|---|---|---|---|
 | [rft_v1](strategies/rft_v1) | SFT on the base model's own correct answers, then GRPO | 540,672 | 0.9767 (seed 0) | 1.00 / 1.00 / 0.93 | 0.97222 | A100, 17 min |
 | [rft_clean](strategies/rft_clean) | rft_v1 with clean sampling examples and GRPO lr 2e-5 | 540,672 | 0.9767 (seed 1, optimistic) | 1.00 / 0.99 / 0.94 | 0.97777 | T4, 27 min + sampling |
-| [tarun](strategies/tarun) | Tarun's submissions | | code not in the repo yet | | 0.97222, 0.98333 | |
+| [tarun/sub01](strategies/tarun/sub01) | GRPO (historical only) | 549,888 | 0.9967 (seed 0) | see strategy | 0.97222 | A100 |
+| [tarun/sub02](strategies/tarun/sub02) | GRPO, cosine schedule | 549,888 | 0.9900 (seed 0) | 1.00 / 1.00 / 0.97 | 0.98333 | A100 |
+| [tarun/sub03](strategies/tarun/sub03) | Scripted SFT + GRPO, always-borrow prompt | 549,888 | 0.9900 (seed 1) | 1.00 / 1.00 / 0.97 | 0.98888 | A100, 100 min training |
 
 rft_clean picked its GRPO step on val and holdout, so its val number is optimistic (its README explains). Per-shape and holdout numbers are in each strategy folder. Every Kaggle submission is in [SUBMISSIONS.md](SUBMISSIONS.md).
 

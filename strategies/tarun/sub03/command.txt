@@ -1,0 +1,2 @@
+code=86990c9 mode=train args=--prompt v3_always --scheduler cosine --lr 1e-4 --num-generations 8 --prompts-per-step 16 --micro-batch 16 --epochs 6 --init-adapter /scratch/tk3701/dl2/runs/s7-sft-seed1/adapter --seed 1
+seconds=7576
