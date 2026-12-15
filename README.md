@@ -29,8 +29,11 @@ Val is the 300-row `validation.csv`. We never train on it.
 | [Sub02 · GRPO + cosine](strategies/grpo/sub02) | sub01 with a new prompt, a cosine schedule and the last checkpoint | 549,888 | 0.9900 (seed 0) | 1.00 / 1.00 / 0.97 | 0.98333 | A100, 75 min |
 | [grpo_clean](strategies/grpo_clean) | sub02 with clean numbers in the prompt's examples | 549,888 | 0.9933 (seed 0), 0.9900 (seed 1) | 1.00 / 1.00 / 0.98 | 0.98333 | A100, 59 min |
 | [Sub03 · SFT + GRPO](strategies/grpo/sub03) | SFT on worked training solutions, then GRPO with a new prompt | 549,888 | 0.9900 (seed 1) | 1.00 / 1.00 / 0.97 | 0.98888 | A100, 2 min SFT + 98 min GRPO (training only) |
+| [Scratchpad SFT + GRPO](strategies/bhagyashree_scratchpad) | Scratchpad SFT on train-only traces, then GRPO on train misses/hard/medium rows | 955,392 | 0.9967 (seed 42, SFT+GRPO selected) | 1.00 / 1.00 / 0.99 | 0.98333 | T4, 18.7 min training |
 
 rft_clean picked its GRPO step on val and holdout, so its val number is optimistic (its README explains). Sub01 is kept for the record only, because its prompt overlaps a val question (see SUBMISSIONS.md). See the individual strategy folders for detailed metrics. The upload history is in [SUBMISSIONS.md](SUBMISSIONS.md).
+
+bhagyashree_scratchpad's notebook also recorded an SFT-only candidate at 1.0000 val, but selected the GRPO-trained candidate to meet the GRPO requirement.
 
 How to read them: one val row is 0.33 points, and at 97% the standard error on 300 rows is about 1 point, so gaps of a point or two are noise. On the public board one question is 0.56 points.
 

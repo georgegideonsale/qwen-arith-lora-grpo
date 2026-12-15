@@ -44,3 +44,5 @@ Bhagyashree's uploads are recorded here from the same log. Their strategy files 
 | Dec 14 02:28 | submission_batched (1).csv | 0.98333 | 0.99523 |
 
 The 0.99523 upload was not selected. It is not the team's leaderboard score.
+
+The strategy record and reproducibility artifacts for `submission_batched (1).csv` are in [bhagyashree_scratchpad](strategies/bhagyashree_scratchpad).

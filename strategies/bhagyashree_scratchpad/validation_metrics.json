@@ -1,0 +1,19 @@
+{
+  "source": "project2_outputs_final/validation_summary.csv",
+  "validation_rows": 300,
+  "train_rows": 1800,
+  "candidates": {
+    "SFT": {
+      "validation": {"overall": 1.0, "easy": 1.0, "medium": 1.0, "hard": 1.0},
+      "train": {"overall": 0.9983333333333333, "easy": 1.0, "medium": 1.0, "hard": 0.995},
+      "trainable_parameters": 955392,
+      "selected": false
+    },
+    "SFT+GRPO": {
+      "validation": {"overall": 0.9966666666666667, "easy": 1.0, "medium": 1.0, "hard": 0.99},
+      "train": {"overall": 0.9983333333333333, "easy": 1.0, "medium": 1.0, "hard": 0.995},
+      "trainable_parameters": 955392,
+      "selected": true
+    }
+  }
+}
