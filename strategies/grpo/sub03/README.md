@@ -1,4 +1,4 @@
-# Tarun — sub03 (v3_always, SFT + GRPO)
+# Sub03 — SFT followed by GRPO (v3_always)
 
 Who: Tarun
 
@@ -13,7 +13,7 @@ Config: `config.json` (portable shared runner), `original_config.json` and `comm
 From the repo root, using the original pinned CUDA environment (see ../README.md):
 
 ```bash
-python src/train.py --config strategies/tarun/sub03/config.json --out runs/tarun_sub03_s1 --seed 1
+python src/train.py --config strategies/grpo/sub03/config.json --out runs/grpo_sub03_s1 --seed 1
 ```
 
 This runs SFT for 327 steps (3 epochs, cosine LR 2e-4, batch 16, micro-batch 8, completion-only loss) and then GRPO for 558 steps (6 epochs, cosine LR 1e-4, micro-batch 16, gradient accumulation 8). The 1,500 training questions and original holdout IDs are shared by both stages; the SFT generator verifies each solution against its training label. The final GRPO adapter is reloaded for greedy inference (128 new tokens maximum).
@@ -21,13 +21,13 @@ This runs SFT for 327 steps (3 epochs, cosine LR 2e-4, batch 16, micro-batch 8, 
 To evaluate just the SFT stage after the training command, run:
 
 ```bash
-python -m src.evaluate --adapter runs/tarun_sub03_s1/sft/adapter --prompt v3_always --splits validation --batch 32 --dtype bf16 --max-new-tokens 128 --out runs/tarun_sub03_sft_eval
+python -m src.evaluate --adapter runs/grpo_sub03_s1/sft/adapter --prompt v3_always --splits validation --batch 32 --dtype bf16 --max-new-tokens 128 --out runs/grpo_sub03_sft_eval
 ```
 
 To reload the included adapter through the shared training runner:
 
 ```bash
-python src/train.py --config strategies/tarun/sub03/config.json --adapter strategies/tarun/sub03/adapter --out runs/tarun_sub03_reload --seed 1
+python src/train.py --config strategies/grpo/sub03/config.json --adapter strategies/grpo/sub03/adapter --out runs/grpo_sub03_reload --seed 1
 ```
 
 The two train.py commands write the CSV, validation metrics, and SHA-256; a full run fails if the hash differs from the archived submission.
@@ -61,5 +61,5 @@ The worked-solution script is used ONLY on the training split, never on validati
 The [adapter](adapter) and [CSV](submission.csv) are included. To use the original inference script, run the command below or [the GPU notebook](reproduce.ipynb). See [setup and data](../README.md). The [executed analysis](../results.ipynb) reports archived measurements, not a new GPU run.
 
 ```bash
-python strategies/tarun/verify.py --replay sub03
+python strategies/grpo/verify.py --replay sub03
 ```

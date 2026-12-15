@@ -17,7 +17,7 @@ MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 CAP = 1_000_000  # trainable-parameter limit
 MAX_NEW_TOKENS = 128  # inference limit in the rules
 DATA = os.path.join(ROOT, "data")
-DEV_IDS = os.path.join(ROOT, "strategies", "tarun", "dev_ids.txt")
+DEV_IDS = os.path.join(ROOT, "strategies", "grpo", "dev_ids.txt")
 
 
 # ---------------------------------------------------------------- data

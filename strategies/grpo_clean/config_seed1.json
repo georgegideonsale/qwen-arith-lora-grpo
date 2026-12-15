@@ -51,7 +51,7 @@
     "up_proj",
     "down_proj"
   ],
-  "holdout": "../tarun/dev_ids.txt",
+  "holdout": "../grpo/dev_ids.txt",
   "infer_batch": 32,
   "infer_max_new_tokens": 128,
   "repetition_penalty": 1.0,
