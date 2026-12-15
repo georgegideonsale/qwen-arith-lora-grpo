@@ -59,4 +59,3 @@ LoRA targets `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, and
 - `main.ipynb` — the supplied training notebook, including its recorded outputs.
 - `submission_batched (1).csv` — the scored batched submission file.
 - `project2_outputs_final/` — selected adapter, SFT+GRPO candidate, tokenizer files, run metadata, and training curve.
-
