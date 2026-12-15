@@ -16,6 +16,10 @@ Row 5: Tarun's row-2 recipe rerun with new numbers in the prompt's examples. Non
 
 Row 3: RFT v1 sampled its training answers with worked examples that we later found had two sub-steps equal to test questions. The examples only appeared in the sampling prompt, never at inference. Its code is in this repo exactly as it ran. We replaced the examples for v2 (row 4). Row 3 won't be one of our final picks.
 
+## Locally generated, not recorded as Kaggle uploads
+
+Bhagyashree's scratchpad SFT→GRPO run generated `submission_batched (1).csv` (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`). No Kaggle ID, submission time, or public score was supplied, so it is not assigned a row in the table above. Its strategy record, validation metrics, adapter architecture, and the comparison with the earlier `submission_batched.csv` are in [bhagyashree_scratchpad](strategies/bhagyashree_scratchpad).
+
 ## Final selections
 
 Not chosen yet. Kaggle ranks a team by the best private score among at most 2 selected submissions, and a pick has to come from a strategy folder in this repo that reproduces.

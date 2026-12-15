@@ -1,0 +1,12 @@
+{
+  "peft_type": "LORA",
+  "task_type": "CAUSAL_LM",
+  "base_model_name_or_path": "Qwen/Qwen2.5-0.5B-Instruct",
+  "r": 4,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "bias": "none",
+  "target_modules": ["o_proj", "v_proj", "q_proj", "up_proj", "gate_proj", "k_proj", "down_proj"],
+  "rank_pattern": {"gate_proj": 1, "up_proj": 1, "down_proj": 1},
+  "alpha_pattern": {"gate_proj": 2, "up_proj": 2, "down_proj": 2}
+}
