@@ -25,10 +25,14 @@ def historical_template(expression):
     return SHAPES.get(shape, "other")
 
 
-def training_items(rows, messages):
+def training_items(rows, messages, include_qid=False):
     # Preserve the original Dataset columns and row order; no weighting.
-    return [{"prompt": messages(r["expression"]), "answer": int(r["answer"]),
-             "template": historical_template(r["expression"])} for r in rows]
+    items = [{"prompt": messages(r["expression"]), "answer": int(r["answer"]),
+              "template": historical_template(r["expression"])} for r in rows]
+    if include_qid:
+        for item, row in zip(items, rows):
+            item["qid"] = row["id"]
+    return items
 
 
 def select_training_rows(rows, holdout, cfg):
@@ -41,7 +45,7 @@ def select_training_rows(rows, holdout, cfg):
     return train
 
 
-def train_checkpoint(cfg, a, rows, messages, load_base, make_peft):
+def train_checkpoint(cfg, a, rows, messages, load_base, make_peft, init_adapter=None):
     import torch
     from datasets import Dataset
     from transformers import set_seed
@@ -49,10 +53,18 @@ def train_checkpoint(cfg, a, rows, messages, load_base, make_peft):
 
     set_seed(a.seed)  # before base model and adapter construction, as originally
     model, tok, bf16 = load_base()
-    model, n = make_peft(cfg, model)
+    if init_adapter is None:
+        model, n = make_peft(cfg, model)
+    else:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, str(init_adapter), is_trainable=True)
+        for p in model.parameters():
+            if p.requires_grad:
+                p.data = p.data.float()
+        n = sum(p.numel() for p in model.parameters() if p.requires_grad)
     if n != cfg["n_params"]:
         raise ValueError(f"Expected {cfg['n_params']} trainable parameters; got {n}")
-    ds = Dataset.from_list(training_items(rows, messages))
+    ds = Dataset.from_list(training_items(rows, messages, include_qid=init_adapter is not None))
     longest = max(len(tok.apply_chat_template(p, tokenize=True, add_generation_prompt=True))
                   for p in ds["prompt"])
     if longest > cfg["max_prompt_length"]:
@@ -94,7 +106,7 @@ def train_checkpoint(cfg, a, rows, messages, load_base, make_peft):
     chosen = train_dir / f"checkpoint-{2 if a.smoke else cfg['selected_checkpoint']}"
     if not chosen.is_dir():
         raise RuntimeError(f"Expected checkpoint missing: {chosen}")
-    return chosen
+    return train_dir / "adapter" if init_adapter is not None else chosen
 
 
 def greedy(model, tok, rows, messages, cfg):
@@ -161,7 +173,13 @@ def reproduce(cfg, a, load_base, make_peft, read_rows, score):
     if a.adapter:
         adapter = Path(a.adapter)
     else:
-        adapter = train_checkpoint(cfg, a, rows, messages, load_base, make_peft)
+        init_adapter = None
+        if cfg.get("sft_config"):
+            from sft_repro import train_sft
+            init_adapter = train_sft(cfg, a, rows, messages, load_base, make_peft)
+            gc.collect()
+            torch.cuda.empty_cache()
+        adapter = train_checkpoint(cfg, a, rows, messages, load_base, make_peft, init_adapter)
         gc.collect()
         torch.cuda.empty_cache()
     set_seed(a.seed)

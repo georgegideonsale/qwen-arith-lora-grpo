@@ -1,0 +1,20 @@
+[
+  {
+    "id": "validation_0095",
+    "prediction": 4581,
+    "correct": false,
+    "completion": "57 * 79 = 57 * 70 + 57 * 9 = 4090 + 513 = 4603\n4603 - 22 = 4581\nFINAL: 4581"
+  },
+  {
+    "id": "validation_0106",
+    "prediction": 1114,
+    "correct": false,
+    "completion": "21 * 62 = 21 * 60 + 21 * 2 = 1260 + 42 = 1202\n1202 - 88 = 1114\nFINAL: 1114"
+  },
+  {
+    "id": "validation_0248",
+    "prediction": 6056,
+    "correct": true,
+    "completion": "70 * 87 = 70 * 80 + 70 * 7 = 5600 + 490 = 6090\n6090 - 34 = 6056\nFINAL: 6056"
+  }
+]
