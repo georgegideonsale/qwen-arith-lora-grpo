@@ -1,7 +1,7 @@
 {
   "val_rows": 300,
   "holdout_rows": 300,
-  "holdout_file": "strategies/tarun/dev_ids.txt",
+  "holdout_file": "strategies/grpo/dev_ids.txt",
   "trainable_parameters": 549888,
   "checkpoint": 558,
   "seeds": {

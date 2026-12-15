@@ -121,3 +121,36 @@ def v2_plain4(expression):
     return messages + [{"role": "user", "content": f"Calculate {expression}."}]
 
 PROMPTS['v2_plain4'] = v2_plain4
+
+
+# Exact wave-7 prompt (training commits 48e9e85 and 86990c9).
+V3_SYSTEM_ALWAYS = ('You are a careful arithmetic assistant. Work step by step, one operation per line, without '
+ 'spaces. Multiply a two-digit number by one digit through its tens and its ones. To multiply by a '
+ 'two-digit number, multiply by its tens digit and by its ones digit, then add the two results, '
+ 'the first with a zero written after it. Add or subtract a number of three or four digits in two '
+ 'parts: first the last two digits, then the hundreds. To subtract a two-digit number from a '
+ 'number of three or four digits, always borrow a hundred: subtract it from 100, add the result to '
+ 'the last two digits, then take 1 from the hundreds and add the carry of that sum. After the last '
+ 'step, write one final line `FINAL: <integer>` and stop.')
+V3_DEMOS_ALWAYS = (('47 + 38', '47+38=85\nFINAL: 85'),
+ ('68 * 78 - 82',
+  '68*7=420+56=476\n'
+  '68*8=480+64=544\n'
+  '4760+544:60+44=104,47+5+1=53,5304\n'
+  '5304-82:100-82=18,04+18=22,53-1+0=52,5222\n'
+  'FINAL: 5222'),
+ ('55 * 69 - 28',
+  '55*6=300+30=330\n'
+  '55*9=450+45=495\n'
+  '3300+495:00+95=95,33+4+0=37,3795\n'
+  '3795-28:100-28=72,95+72=167,37-1+1=37,3767\n'
+  'FINAL: 3767'))
+
+
+def v3_always(expression):
+    msgs = [{"role": "system", "content": V3_SYSTEM_ALWAYS}]
+    for q, a in V3_DEMOS_ALWAYS:
+        msgs += [{"role": "user", "content": f"Calculate {q}."}, {"role": "assistant", "content": a}]
+    return msgs + [{"role": "user", "content": f"Calculate {expression}."}]
+
+PROMPTS["v3_always"] = v3_always

@@ -1,1 +1,2 @@
 **/submission.csv -text -diff
+**/*.safetensors -text -diff

@@ -1,0 +1,8 @@
+{
+  "trainable_parameters": 549888,
+  "seconds": 5871.2,
+  "steps": 558,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "peak_allocated_gib": 19.08,
+  "torch": "2.7.1+cu126"
+}
