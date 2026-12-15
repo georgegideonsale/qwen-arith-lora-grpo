@@ -18,7 +18,7 @@ Row 3: RFT v1 sampled its training answers with worked examples that we later fo
 
 ## Locally generated, not recorded as Kaggle uploads
 
-Bhagyashree's scratchpad SFT→GRPO run generated `submission_batched (1).csv` (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`). No Kaggle ID, submission time, or public score was supplied, so it is not assigned a row in the table above. Its strategy record, validation metrics, adapter architecture, and the comparison with the earlier `submission_batched.csv` are in [bhagyashree_scratchpad](strategies/bhagyashree_scratchpad).
+Bhagyashree's scratchpad SFT→GRPO run generated `submission_batched (1).csv` (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`) and scored **0.98333** on the public leaderboard. No Kaggle ID or submission time was supplied, so it is not assigned a row in the table above. Its strategy record, validation metrics, adapter architecture, and the comparison with the earlier `submission_batched.csv` are in [bhagyashree_scratchpad](strategies/bhagyashree_scratchpad).
 
 ## Final selections
 

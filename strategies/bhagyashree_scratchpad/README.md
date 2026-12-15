@@ -42,7 +42,7 @@ The preceding **“GRPO fine-tune”** cell in `main.ipynb` is a separate earlie
 
 ## Batched submissions
 
-“Batched” changes inference throughput, not the model recipe: it generates 16 test prompts at once with left padding, greedy decoding, and the same prompt/parser as the one-at-a-time `predict.py` script.  The notebook checked the resulting batched CSV against `predict.py` and reported **0 differing answers of 600**.  Thus the attached `submission_batched (1).csv` is a valid 600-row submission-format file (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`), but no Kaggle upload ID or leaderboard score was supplied.
+“Batched” changes inference throughput, not the model recipe: it generates 16 test prompts at once with left padding, greedy decoding, and the same prompt/parser as the one-at-a-time `predict.py` script.  The notebook checked the resulting batched CSV against `predict.py` and reported **0 differing answers of 600**.  The attached `submission_batched (1).csv` is a valid 600-row submission-format file (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`) and scored **0.98333** on the public leaderboard.  No Kaggle upload ID or submission time was supplied.
 
 Two locally available batched files were compared directly:
 

@@ -19,11 +19,11 @@ Val is the 300-row `validation.csv`. We never train on it.
 | [tarun/sub01](strategies/tarun/sub01) | GRPO from the base model, LoRA rank 1 on all 7 projections, BNPO loss | 549,888 | 0.9967 (seed 0, checkpoint 279) | 1.00 / 1.00 / 0.99 | 0.97222 | A100, 71 min |
 | [tarun/sub02](strategies/tarun/sub02) | sub01 with a new prompt, a cosine schedule and the last checkpoint | 549,888 | 0.9900 (seed 0) | 1.00 / 1.00 / 0.97 | 0.98333 | A100, 75 min |
 | [tarun_clean](strategies/tarun_clean) | sub02 with clean numbers in the prompt's examples | 549,888 | 0.9933 (seed 0), 0.9900 (seed 1) | 1.00 / 1.00 / 0.98 | 0.98333 | A100, 59 min |
-| [bhagyashree_scratchpad](strategies/bhagyashree_scratchpad) | Scratchpad SFT on train-only traces, then GRPO on train misses/hard/medium rows | 955,392 | 0.9967 (seed 42, SFT+GRPO selected) | 1.00 / 1.00 / 0.99 | Not supplied | T4, 18.7 min training |
+| [bhagyashree_scratchpad](strategies/bhagyashree_scratchpad) | Scratchpad SFT on train-only traces, then GRPO on train misses/hard/medium rows | 955,392 | 0.9967 (seed 42, SFT+GRPO selected) | 1.00 / 1.00 / 0.99 | 0.98333 | T4, 18.7 min training |
 
 rft_clean picked its GRPO step on val and holdout, so its val number is optimistic (its README explains). tarun/sub01 is kept for the record only, because its prompt overlaps a val question (see SUBMISSIONS.md). Per-shape and holdout numbers are in each strategy folder. Every Kaggle submission is in [SUBMISSIONS.md](SUBMISSIONS.md).
 
-bhagyashree_scratchpad's notebook also recorded an SFT-only candidate at 1.0000 val, but selected the GRPO-trained candidate to meet the GRPO requirement. Its attached batched CSV has no supplied Kaggle upload ID or score, so it is documented as a locally generated submission-format file rather than a leaderboard submission.
+bhagyashree_scratchpad's notebook also recorded an SFT-only candidate at 1.0000 val, but selected the GRPO-trained candidate to meet the GRPO requirement. Its attached batched CSV scored 0.98333 on the public leaderboard; no Kaggle upload ID or submission time was supplied.
 
 How to read them: one val row is 0.33 points, and at 97% the standard error on 300 rows is about 1 point, so gaps of a point or two are noise. On the public board one question is 0.56 points.
 
