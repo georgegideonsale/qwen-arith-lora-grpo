@@ -33,7 +33,7 @@ Val is the 300-row `validation.csv`. We never train on it.
 
 rft_clean picked its GRPO step on val and holdout, so its val number is optimistic (its README explains). Sub01 is kept for the record only, because its prompt overlaps a val question (see SUBMISSIONS.md). See the individual strategy folders for detailed metrics. The upload history is in [SUBMISSIONS.md](SUBMISSIONS.md).
 
-bhagyashree_scratchpad's notebook also recorded an SFT-only candidate at 1.0000 val, but selected the GRPO-trained candidate to meet the GRPO requirement.
+Scratchpad SFT + GRPO's notebook also recorded an SFT-only candidate at 1.0000 val, but selected the GRPO-trained candidate to meet the GRPO requirement.
 
 How to read them: one val row is 0.33 points, and at 97% the standard error on 300 rows is about 1 point, so gaps of a point or two are noise. On the public board one question is 0.56 points.
 
