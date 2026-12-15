@@ -101,7 +101,7 @@ def v2_plain4(expression):
 PROMPTS['v2_plain4'] = v2_plain4
 
 
-# Clean version of v2_plain4, used by strategies/tarun_clean.
+# Clean version of v2_plain4, used by strategies/grpo_clean.
 
 def v2_plain4c(expression):
     """v2_plain4 with new numbers in the system example and the worked examples (57 + 38, 29 * 19 - 36,

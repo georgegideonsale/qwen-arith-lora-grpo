@@ -1,0 +1,2 @@
+code=48e9e85 mode=sft args=--prompt v3_always --source script --epochs 3 --lr 2e-4 --weights a*b-e=2 --batch-size 16 --micro-batch 8 --seed 1
+seconds=934

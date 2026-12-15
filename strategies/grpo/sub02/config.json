@@ -1,5 +1,5 @@
 {
-  "prompt": "v2_plain4c",
+  "prompt": "v2_plain4",
   "alpha_ratio": 2.0,
   "train_split": "train-dev",
   "weights": "",
@@ -33,7 +33,7 @@
   "n_questions": 1500,
   "n_rows": 1500,
   "grad_accum": 4,
-  "longest_prompt_tokens": null,
+  "longest_prompt_tokens": 338,
   "completions_per_step": 128,
   "steps_per_epoch": 93,
   "cap": 1000000,
@@ -51,10 +51,10 @@
     "up_proj",
     "down_proj"
   ],
-  "holdout": "../tarun/dev_ids.txt",
+  "holdout": "strategies/grpo/dev_ids.txt",
   "infer_batch": 32,
   "infer_max_new_tokens": 128,
   "repetition_penalty": 1.0,
-  "expected_sha256": "ed96ba1416a00d32cee5dc202ecb50768b47dae6133c26143fdd7cacb1519d01",
+  "expected_sha256": "3cafce265cb52af0e2bea324b44ada79ad6eed79e6ce98940820ba40e41799cf",
   "historical_only": false
 }
