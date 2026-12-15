@@ -42,20 +42,11 @@ The preceding **“GRPO fine-tune”** cell in `main.ipynb` is a separate earlie
 
 ## Batched submissions
 
-“Batched” changes inference throughput, not the model recipe: it generates 16 test prompts at once with left padding, greedy decoding, and the same prompt/parser as the one-at-a-time `predict.py` script.  The notebook checked the resulting batched CSV against `predict.py` and reported **0 differing answers of 600**.  The attached `submission_batched (1).csv` is a valid 600-row submission-format file (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`) and scored **0.98333** on the public leaderboard.  No Kaggle upload ID or submission time was supplied.
-
-Two locally available batched files were compared directly:
-
-| File | SHA-256 | Difference from `submission_batched (1).csv` |
-|---|---|---:|
-| `submission_batched.csv` | `6a40c68a2145965c87b81fea45199b21897bf03ac013f399348ab2e373e9a223` | 3 answers |
-| `submission_batched (1).csv` | `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb` | 0 answers |
-
-The three changed rows are `test_0195` (`6749` → `6739`), `test_0384` (`702` → `602`), and `test_0387` (`1828` → `1728`), where the arrow points from `submission_batched.csv` to `submission_batched (1).csv`.  The provided artifacts do not establish which checkpoint/run produced the earlier file, so this record does not attribute those three changes to a specific training change.
+“Batched” changes inference throughput, not the model recipe: it generates 16 test prompts at once with left padding, greedy decoding, and the same prompt/parser as the one-at-a-time `predict.py` script.  The notebook checked the resulting batched CSV against `predict.py` and reported **0 differing answers of 600**.  The attached `submission_batched (1).csv` is a valid 600-row submission-format file (SHA-256 `4b6401ac252e880d7918fc1a30f52f7c1e2564c6db43f0bbc5f27abb3386fabb`) and scored **0.98333** on the public leaderboard.
 
 ## Adapter files
 
-The recorded selected-adapter directory is `/Users/bhagyashreepatil/Downloads/project2_outputs_final/final_adapter/`.  Its files are `adapter_model.safetensors` (3.7 MB; SHA-256 `a8fa29cfb80694d96cc2012c68c70675a11ddfcb5709e2a12fa0c45ce2d2950f`) and `adapter_config.json` (SHA-256 `fba320b819ddc8878ee8341e3d64e2ba8c4ad212c72dafbea46e778d33ec8188`), plus tokenizer files.  The adapter weights are intentionally not copied into this repository by this documentation-only addition; `adapter_config.json` here records the architecture.  The notebook also saved the SFT candidate at `cand_scratchpad_sft_grpo/`; its adapter config and weight file have the same recorded hashes as the selected adapter.
+The selected adapter is included at `project2_outputs_final/final_adapter/`.  Its files are `adapter_model.safetensors` (3.7 MB; SHA-256 `a8fa29cfb80694d96cc2012c68c70675a11ddfcb5709e2a12fa0c45ce2d2950f`) and `adapter_config.json` (SHA-256 `fba320b819ddc8878ee8341e3d64e2ba8c4ad212c72dafbea46e778d33ec8188`), plus tokenizer files.  The notebook also saved the SFT candidate at `project2_outputs_final/cand_scratchpad_sft_grpo/`; its adapter config and weight file have the same recorded hashes as the selected adapter.
 
 LoRA targets `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, and `down_proj`.  Attention projections use rank 4 / alpha 8; `gate_proj`, `up_proj`, and `down_proj` override this to rank 1 / alpha 2.  There are **955,392 trainable LoRA parameters**, under the 1,000,000 limit.
 
@@ -65,4 +56,7 @@ LoRA targets `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, and
 - `validation_metrics.json` — recorded validation and train metrics for both candidates.
 - `adapter_config.json` — the recorded PEFT adapter architecture.
 - `predict.py` — notebook-emitted adapter inference script.
+- `main.ipynb` — the supplied training notebook, including its recorded outputs.
+- `submission_batched (1).csv` — the scored batched submission file.
+- `project2_outputs_final/` — selected adapter, SFT+GRPO candidate, tokenizer files, run metadata, and training curve.
 

@@ -1,0 +1,13 @@
+{
+  "gpu": "Tesla T4",
+  "dtype": "torch.float16",
+  "lora": "{'r': 4, 'lora_alpha': 8, 'target_modules': ['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'], 'rank_pattern': {'gate_proj': 1, 'up_proj': 1, 'down_proj': 1}, 'alpha_pattern': {'gate_proj': 2, 'up_proj': 2, 'down_proj': 2}}",
+  "trainable_params": 955392,
+  "sft_minutes": 9.8,
+  "grpo_minutes": 8.9,
+  "selected": "SFT+GRPO",
+  "sft_epochs": 5,
+  "sft_lr": 0.0002,
+  "grpo_lr": 1e-05,
+  "grpo_prompts": 320
+}
